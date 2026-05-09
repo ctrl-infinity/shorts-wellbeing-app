@@ -46,6 +46,19 @@ describe('computeSessionMetrics', () => {
     const m = computeSessionMetrics([ev(30, 60), ev(30, 60)], SESSION_START, Date.now())
     expect(m.scrollRate).toBeCloseTo(0.2, 2)
   })
+
+  it('handles zero-duration video (treats dwell as 0%)', () => {
+    const m = computeSessionMetrics([ev(30, 0), ev(60, 60)], SESSION_START, Date.now())
+    // 0% + 100% / 2 = 50%
+    expect(m.avgDwellPercent).toBeCloseTo(50, 1)
+    expect(m.totalVideos).toBe(2)
+  })
+
+  it('handles negative watchedSeconds', () => {
+    const m = computeSessionMetrics([{ videoId: 'v1', durationSeconds: 60, watchedSeconds: -5, startedAt: 0 }], SESSION_START, Date.now())
+    // 0 / 60 = 0% (negative clamped to 0 by Math.min)
+    expect(m.avgDwellPercent).toBeCloseTo(0, 1)
+  })
 })
 
 describe('computeScore', () => {
@@ -67,6 +80,21 @@ describe('computeScore', () => {
 
   it('returns an integer', () => {
     expect(Number.isInteger(computeScore(66, 3))).toBe(true)
+  })
+
+  it('returns 0 for non-finite inputs (NaN or Infinity)', () => {
+    expect(computeScore(NaN, 5)).toBe(0)
+    expect(computeScore(100, Infinity)).toBe(0)
+    expect(computeScore(NaN, Infinity)).toBe(0)
+  })
+
+  it('returns 0 for negative inputs', () => {
+    expect(computeScore(-10, 5)).toBe(0)
+    expect(computeScore(50, -5)).toBe(0)
+  })
+
+  it('returns 0 for out-of-range dwell (> 100)', () => {
+    expect(computeScore(150, 5)).toBe(0)
   })
 })
 

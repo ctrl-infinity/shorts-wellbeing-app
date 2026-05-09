@@ -15,14 +15,25 @@ export function computeSessionMetrics(
 
   const totalVideos = events.length
   const quickSkips = events.filter(e => e.watchedSeconds < 5).length
+
+  // Clamp dwell calculation to avoid division by zero: if duration is 0, treat dwell as 0%
   const avgDwellPercent =
-    events.reduce((sum, e) => sum + Math.min((e.watchedSeconds / e.durationSeconds) * 100, 100), 0) / totalVideos
+    events.reduce((sum, e) => sum + (e.durationSeconds > 0 ? Math.min(Math.max((e.watchedSeconds / e.durationSeconds) * 100, 0), 100) : 0), 0) / totalVideos
+
   const scrollRate = sessionDurationMinutes > 0 ? totalVideos / sessionDurationMinutes : 0
 
   return { totalVideos, quickSkips, avgDwellPercent, scrollRate, sessionDurationMinutes }
 }
 
 export function computeScore(avgDwellPercent: number, scrollRate: number): number {
+  // Guard against invalid inputs
+  if (!Number.isFinite(avgDwellPercent) || !Number.isFinite(scrollRate)) {
+    return 0
+  }
+  if (avgDwellPercent < 0 || avgDwellPercent > 100 || scrollRate < 0) {
+    return 0
+  }
+
   const dwellComponent = avgDwellPercent / 100
   const scrollComponent = 1 - Math.min(scrollRate / MAX_SCROLL_RATE, 1)
   return Math.round((0.5 * dwellComponent + 0.5 * scrollComponent) * 100)
