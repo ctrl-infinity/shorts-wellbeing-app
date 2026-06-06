@@ -13,7 +13,7 @@ const DEFAULT_INTERVAL: BreakInterval = 15
 const QUERIES = ['funny shorts', 'satisfying', 'cooking', 'travel', 'music shorts', 'trending shorts']
 
 export default function FeedPage() {
-  const { addVideoEvent, getMetrics, getScore, getLabel, reset } = useSession()
+  const { events, sessionStartMs, addVideoEvent, getMetrics, getScore, getLabel, reset } = useSession()
   const [breakInterval, setBreakInterval] = useState<BreakInterval>(DEFAULT_INTERVAL)
   const [videos, setVideos] = useState<ShortVideo[]>([])
   const [nextPageToken, setNextPageToken] = useState<string | null>(null)
@@ -76,10 +76,31 @@ export default function FeedPage() {
   }, [breakInterval, startTimer])
 
   const handleContinue = useCallback(() => {
+    try {
+      const currentMetrics = getMetrics()
+      const currentScore = getScore()
+      const currentLabel = getLabel()
+      
+      const sessionRecord = {
+        id: Date.now().toString(),
+        timestamp: Date.now(),
+        label: currentLabel,
+        score: currentScore,
+        metrics: currentMetrics,
+        breakInterval,
+      }
+      
+      const existing = localStorage.getItem('shorts_history')
+      const history = existing ? JSON.parse(existing) : []
+      localStorage.setItem('shorts_history', JSON.stringify([sessionRecord, ...history]))
+    } catch (e) {
+      console.error('Failed to save session history to localStorage:', e)
+    }
+
     setShowBreakScreen(false)
     reset()
     startTimer(breakInterval)
-  }, [breakInterval, reset, startTimer])
+  }, [breakInterval, getMetrics, getScore, getLabel, reset, startTimer])
 
   const breakMetrics = showBreakScreen ? getMetrics() : null
   const breakScore = showBreakScreen ? getScore() : 0
@@ -107,12 +128,16 @@ export default function FeedPage() {
   }
 
   return (
-    <div className="relative bg-brand-bg">
+    <div className="relative w-full h-full bg-brand-bg select-none overflow-hidden">
       <YouTubeTopBar />
       <ShortsFeed
         videos={videos}
         onVideoEvent={(e: VideoEvent) => addVideoEvent(e)}
         onRequestMoreVideos={() => fetchVideos(nextPageToken ?? undefined)}
+        events={events}
+        sessionStartMs={sessionStartMs}
+        breakIntervalMinutes={breakInterval}
+        remainingSeconds={remainingSeconds}
       />
       <SessionTimer breakIntervalMinutes={breakInterval} remainingSeconds={remainingSeconds} />
       <YouTubeBottomBar activePath="/feed" />

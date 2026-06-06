@@ -25,28 +25,28 @@ export function BreakScreen({ label, score, metrics, onContinue }: {
   const { color, description } = LABEL_STYLE[label]
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col bg-brand-bg px-6 pt-16 pb-10 overflow-y-auto"
+      className="absolute inset-0 z-[100] flex flex-col bg-brand-bg px-6 pt-12 pb-8 overflow-y-auto select-none"
       role="dialog"
       aria-label="Break time — session summary"
     >
-      <p className="text-brand-text-secondary text-xs uppercase tracking-widest mb-6 font-medium">Break time</p>
-      <span className="text-6xl font-black tracking-tight leading-none mb-2" style={{ color }}>{label}</span>
-      <p className="text-brand-text-secondary text-base mb-1">
-        Mindfulness score: <span className="text-white font-semibold">{score}/100</span>
+      <p className="text-brand-text-secondary text-xs uppercase tracking-widest mb-6 font-semibold">Break time</p>
+      <span className="text-5xl font-black tracking-tight leading-none mb-2" style={{ color }}>{label}</span>
+      <p className="text-brand-text-secondary text-sm mb-1">
+        Mindfulness score: <span className="text-white font-bold">{score}/100</span>
       </p>
-      <p className="text-brand-text-secondary text-sm mb-8 leading-relaxed">{description}</p>
+      <p className="text-brand-text-secondary text-xs mb-8 leading-relaxed">{description}</p>
       <div className="grid grid-cols-2 gap-3 mb-6">
         <MetricCard label="Scroll rate" value={`${metrics.scrollRate.toFixed(1)}/min`} />
         <MetricCard label="Avg dwell" value={`${Math.round(metrics.avgDwellPercent)}%`} />
         <MetricCard label="Quick skips" value={`${metrics.quickSkips}/${metrics.totalVideos}`} />
         <MetricCard label="Session" value={`${Math.round(metrics.sessionDurationMinutes)}m`} />
       </div>
-      <p className="text-brand-text-secondary text-xs text-center mb-8 leading-relaxed">
+      <p className="text-brand-text-secondary text-[11px] text-center mb-8 leading-relaxed">
         Quick skips = videos watched under 5 seconds · Dwell = % of video watched before scrolling
       </p>
       <button
         onClick={onContinue}
-        className="w-full py-3.5 rounded-full bg-brand-cta text-white font-semibold text-base hover:bg-red-700 transition-colors mt-auto"
+        className="w-full py-4 rounded-full bg-white text-black font-bold text-[15px] hover:bg-neutral-200 active:scale-98 transition-all shadow-md mt-auto cursor-pointer"
       >
         Continue watching
       </button>

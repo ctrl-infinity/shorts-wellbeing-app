@@ -1,16 +1,27 @@
-'use client'
-
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { ShortsPlayer } from './ShortsPlayer'
-import type { ShortVideo, VideoEvent } from '@/types'
+import { WellbeingOverlay } from './WellbeingOverlay'
+import type { ShortVideo, VideoEvent, BreakInterval } from '@/types'
 
 interface ShortsFeedProps {
   videos: ShortVideo[]
   onVideoEvent: (event: VideoEvent) => void
   onRequestMoreVideos?: () => void
+  events?: VideoEvent[]
+  sessionStartMs?: number
+  breakIntervalMinutes?: BreakInterval
+  remainingSeconds?: number
 }
 
-export function ShortsFeed({ videos, onVideoEvent, onRequestMoreVideos }: ShortsFeedProps) {
+export function ShortsFeed({
+  videos,
+  onVideoEvent,
+  onRequestMoreVideos,
+  events = [],
+  sessionStartMs = Date.now(),
+  breakIntervalMinutes = 15,
+  remainingSeconds = 900,
+}: ShortsFeedProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const slideRefs = useRef<Map<number, HTMLDivElement>>(new Map())
@@ -43,17 +54,25 @@ export function ShortsFeed({ videos, onVideoEvent, onRequestMoreVideos }: Shorts
   }, [onVideoEvent])
 
   return (
-    <div
+    <div className="relative w-full h-full overflow-hidden">
+      <WellbeingOverlay
+        events={events}
+        activeVideoIndex={activeIndex}
+        sessionStartMs={sessionStartMs}
+        breakIntervalMinutes={breakIntervalMinutes}
+        remainingSeconds={remainingSeconds}
+      />
+      <div
       ref={scrollContainerRef}
-      className="snap-feed h-screen overflow-y-scroll"
+      className="snap-feed h-full w-full overflow-y-scroll"
       style={{ scrollSnapType: 'y mandatory', scrollBehavior: 'smooth', overscrollBehavior: 'contain' }}
     >
       {videos.map((video, idx) => (
         <div
           key={video.videoId}
           ref={el => registerSlide(idx, el)}
-          className="relative w-full"
-          style={{ height: '100svh', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+          className="relative w-full h-full shrink-0"
+          style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
         >
           <ShortsPlayer
             videoId={video.videoId}
@@ -62,14 +81,15 @@ export function ShortsFeed({ videos, onVideoEvent, onRequestMoreVideos }: Shorts
             onLeave={watchedSeconds => handleLeave(video, watchedSeconds)}
           />
           <div
-            className="absolute bottom-20 left-0 right-0 px-4 pb-4 pointer-events-none"
-            style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.8))' }}
+            className="absolute bottom-16 left-0 right-0 px-4 pb-5 pointer-events-none z-10 select-none"
+            style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.85))' }}
           >
-            <p className="text-white text-sm font-semibold line-clamp-2 mb-1">{video.title}</p>
-            <p className="text-brand-text-secondary text-xs">{video.channelTitle}</p>
+            <p className="text-white text-sm font-semibold line-clamp-2 mb-1.5 leading-snug">{video.title}</p>
+            <p className="text-neutral-300 text-xs font-medium">{video.channelTitle}</p>
           </div>
         </div>
       ))}
+    </div>
     </div>
   )
 }

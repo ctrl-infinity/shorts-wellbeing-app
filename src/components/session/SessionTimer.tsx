@@ -16,7 +16,7 @@ export function SessionTimer({ breakIntervalMinutes, remainingSeconds }: {
   const strokeDashoffset = circumference * (1 - progress)
 
   return (
-    <div className="fixed top-4 right-4 z-50" title={`${formatTime(remainingSeconds)} until break`}>
+    <div className="absolute top-12 right-4 z-40 select-none" title={`${formatTime(remainingSeconds)} until break`}>
       <div className="relative w-12 h-12">
         <svg className="w-12 h-12 -rotate-90" viewBox="0 0 40 40">
           <circle cx="20" cy="20" r="16" fill="rgba(26,26,26,0.9)" stroke="#333" strokeWidth="3"/>

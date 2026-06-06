@@ -6,6 +6,7 @@ import { computeSessionMetrics, computeScore, classify } from '@/lib/classificat
 
 export interface UseSessionReturn {
   events: VideoEvent[]
+  sessionStartMs: number
   addVideoEvent: (event: VideoEvent) => void
   getMetrics: () => SessionMetrics
   getScore: () => number
@@ -15,20 +16,20 @@ export interface UseSessionReturn {
 
 export function useSession(): UseSessionReturn {
   const [events, setEvents] = useState<VideoEvent[]>([])
-  const sessionStartRef = useRef<number>(Date.now())
+  const [sessionStartMs, setSessionStartMs] = useState<number>(Date.now())
 
   const addVideoEvent = useCallback((event: VideoEvent) => {
     setEvents(prev => [...prev, event])
   }, [])
 
   const getMetrics = useCallback((): SessionMetrics => {
-    return computeSessionMetrics(events, sessionStartRef.current, Date.now())
-  }, [events])
+    return computeSessionMetrics(events, sessionStartMs, Date.now())
+  }, [events, sessionStartMs])
 
   const getScore = useCallback((): number => {
-    const metrics = computeSessionMetrics(events, sessionStartRef.current, Date.now())
+    const metrics = computeSessionMetrics(events, sessionStartMs, Date.now())
     return computeScore(metrics.avgDwellPercent, metrics.scrollRate)
-  }, [events])
+  }, [events, sessionStartMs])
 
   const getLabel = useCallback((): WellbeingLabel => {
     return classify(getScore())
@@ -36,8 +37,8 @@ export function useSession(): UseSessionReturn {
 
   const reset = useCallback(() => {
     setEvents([])
-    sessionStartRef.current = Date.now()
+    setSessionStartMs(Date.now())
   }, [])
 
-  return { events, addVideoEvent, getMetrics, getScore, getLabel, reset }
+  return { events, sessionStartMs, addVideoEvent, getMetrics, getScore, getLabel, reset }
 }

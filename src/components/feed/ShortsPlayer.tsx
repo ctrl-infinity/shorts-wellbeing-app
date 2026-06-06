@@ -43,6 +43,8 @@ export function ShortsPlayer({ videoId, durationSeconds, isActive, onLeave }: Sh
       }
 
       createdPlayer = new window.YT.Player(divRef.current, {
+        width: '100%',
+        height: '100%',
         videoId,
         playerVars: {
           autoplay: 0,
@@ -107,8 +109,8 @@ export function ShortsPlayer({ videoId, durationSeconds, isActive, onLeave }: Sh
   }, [isActive])
 
   return (
-    <div>
-      <div ref={divRef} />
+    <div className="w-full h-full relative bg-black flex items-center justify-center overflow-hidden">
+      <div ref={divRef} className="w-full h-full" />
     </div>
   )
 }
